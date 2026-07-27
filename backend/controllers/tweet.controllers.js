@@ -205,7 +205,7 @@ export const getUserTweets = async (req, res) => {
       .populate({ path: "comments.user", select: "-password" });
 
     if (userTweets.length === 0)
-      return res.status(400).json({ message: "No tweets found" });
+      return res.status(404).json({ message: "No tweets found" });
 
     return res.status(200).json(userTweets);
   } catch (error) {
