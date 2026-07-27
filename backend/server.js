@@ -7,6 +7,7 @@ import cors from 'cors'
 import { authRoutes } from './routes/auth.routes.js'
 import cookieParser from 'cookie-parser'
 import { userRouter } from './routes/user.routes.js'
+import { tweetRoutes } from './routes/tweet.routes.js'
 
 dns.setServers(['1.1.1.1' , '8.8.8.8'])
 
@@ -31,6 +32,7 @@ app.use(express.urlencoded({extended: true}))
 
 app.use('/api/auth', authRoutes)
 app.use('/api/user' , userRouter)
+app.use('/api/tweet' , tweetRoutes)
 
 connectDB().then(()=>{
     app.listen(PORT , ()=>{

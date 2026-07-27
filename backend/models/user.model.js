@@ -1,62 +1,71 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema(
+  {
     username: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true,      
-    }, 
-    fullname:{
-        type: String,
-        required: true,
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    fullname: {
+      type: String,
+      required: true,
     },
     email: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true,
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
     },
-    password:{
-        type: String,
-        required: true,
-        minLength: 8
+    password: {
+      type: String,
+      required: true,
+      minLength: 8,
     },
     followers: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            default: [],
-            ref: 'User'
-        }
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        default: [],
+        ref: "User",
+      },
     ],
     followings: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            default: [],
-            ref: 'User'
-        }
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        default: [],
+        ref: "User",
+      },
     ],
     profileImg: {
-        type: String,
-        default: ''
+      type: String,
+      default: "",
     },
     coverImg: {
-        type: String,
-        default: ''
+      type: String,
+      default: "",
     },
     bio: {
-        type: String,
-        default: ''
+      type: String,
+      default: "",
     },
     location: {
-        type: String,
-        default: 'Unknown'
+      type: String,
+      default: "Unknown",
     },
     link: {
-        type: String,
-        default: ''
+      type: String,
+      default: "",
     },
-    
-} , {timestamps: true})
+    likedTweets: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Tweet",
+        default: [],
+      },
+    ],
+  },
+  { timestamps: true },
+);
 
-export const User = mongoose.model('User' , userSchema)
+export const User = mongoose.model("User", userSchema);

@@ -1,0 +1,19 @@
+import express from "express";
+import { protectRoute } from "../middlware/protectRoute.js";
+import {
+  commentOnTweet,
+  createTweet,
+  deleteTweet,
+  getAllTweets,
+  getLikedTweets,
+  likeUnlikeTweet,
+} from "../controllers/tweet.controllers.js";
+
+export const tweetRoutes = express.Router();
+
+tweetRoutes.get("/all", protectRoute, getAllTweets);
+tweetRoutes.get("/likes/:id", protectRoute, getLikedTweets);
+tweetRoutes.post("/create", protectRoute, createTweet);
+tweetRoutes.delete("/:id", protectRoute, deleteTweet);
+tweetRoutes.post("/comment/:id", protectRoute, commentOnTweet);
+tweetRoutes.post("/like/:id", protectRoute, likeUnlikeTweet);
