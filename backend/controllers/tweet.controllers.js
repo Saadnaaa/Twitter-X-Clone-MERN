@@ -170,3 +170,46 @@ export const getLikedTweets = async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
+
+export const getFollowingTweets = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const followings = user.followings;
+    if (followings.length === 0)
+      return res
+        .status(400)
+        .json({ message: "Follow people to see their tweets" });
+    const followingsTweets = await Tweet.find({ user: { $in: followings } })
+      .sort({ createdAt: -1 })
+      .populate({ path: "user", select: "-password" })
+      .populate({ path: "comments.user", select: "-password" });
+
+    return res.status(200).json(followingsTweets);
+  } catch (error) {
+    console.log("Error in getFollowingTweets", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getUserTweets = async (req, res) => {
+  try {
+    const { username } = req.params;
+    const user = await User.findOne({ username });
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const userTweets = await Tweet.find({ user: user._id })
+      .sort({ createdAt: -1 })
+      .populate({ path: "user", select: "-password" })
+      .populate({ path: "comments.user", select: "-password" });
+
+    if (userTweets.length === 0)
+      return res.status(400).json({ message: "No tweets found" });
+
+    return res.status(200).json(userTweets);
+  } catch (error) {
+    console.log("Error in getUserTweets", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
