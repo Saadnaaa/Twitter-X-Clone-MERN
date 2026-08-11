@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import { useAuth } from "../hooks/useAuth";
+import { TwitterBirdIcon } from "../components/svgs/TwitterBirdIcon";
 
 function Signup() {
   const navigate = useNavigate();
@@ -45,6 +46,9 @@ function Signup() {
 
   return (
     <div>
+      <div>
+        <TwitterBirdIcon />
+      </div>
       <h1>Signup</h1>
 
       <form onSubmit={handleSubmit}>

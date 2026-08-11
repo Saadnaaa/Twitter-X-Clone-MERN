@@ -4,6 +4,10 @@ import Home from "./pages/Home";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import { useAuth } from "./hooks/useAuth";
+import Profile from "./pages/Profile";
+import EditProfile from "./pages/EditProfile";
+import Notifications from "./pages/Notifications";
+import Layout from "./components/layout/Layout";
 
 const App = () => {
   const { user, isLoading } = useAuth();
@@ -17,10 +21,6 @@ const App = () => {
     <div>
       <Routes>
         <Route
-          path="/"
-          element={user ? <Home /> : <Navigate to="/login" replace />}
-        />
-        <Route
           path="/signup"
           element={user ? <Navigate to="/" replace /> : <Signup />}
         />
@@ -28,6 +28,13 @@ const App = () => {
           path="/login"
           element={user ? <Navigate to="/" replace /> : <Login />}
         />
+
+        <Route element={user ? <Layout /> : <Navigate to="/login" replace />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/profile/:username" element={<Profile />} />
+          <Route path="/edit-profile" element={<EditProfile />} />
+          <Route path="/notifications" element={<Notifications />} />
+        </Route>
       </Routes>
     </div>
   );

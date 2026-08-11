@@ -1,7 +1,7 @@
 import { Notification } from "../models/notification.model.js";
 import { Tweet } from "../models/tweet.model.js";
 import { User } from "../models/user.model.js";
-import { v2 as clodinary } from "cloudinary";
+import { v2 as cloudinary } from "cloudinary";
 
 export const createTweet = async (req, res) => {
   try {
@@ -23,7 +23,7 @@ export const createTweet = async (req, res) => {
     }
 
     if (img) {
-      const uploadedResponse = await clodinary.uploader.upload(img);
+      const uploadedResponse = await cloudinary.uploader.upload(img);
       img = uploadedResponse.secure_url;
     }
 
@@ -39,7 +39,7 @@ export const createTweet = async (req, res) => {
       .json({ message: "Tweet created successfully", tweet });
   } catch (error) {
     console.log("Error in createTweet controller", error);
-    return res.staus(500).json({ message: "Internal server error" });
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -61,7 +61,7 @@ export const deleteTweet = async (req, res) => {
     res.status(200).json({ message: "Tweet deleted successfully" });
   } catch (error) {
     console.log("Error in deleteTweet controller");
-    return res.staus(500).json({ message: "Internal server error" });
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -204,8 +204,7 @@ export const getUserTweets = async (req, res) => {
       .populate({ path: "user", select: "-password" })
       .populate({ path: "comments.user", select: "-password" });
 
-    if (userTweets.length === 0)
-      return res.status(404).json({ message: "No tweets found" });
+    if (userTweets.length === 0) return res.status(200).json([]);
 
     return res.status(200).json(userTweets);
   } catch (error) {
