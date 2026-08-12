@@ -1,7 +1,5 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
-
+import { HiHeart, HiChatAlt2, HiOutlineTrash } from "react-icons/hi";
 import Comment from "./Comment";
 
 function TweetCard({
@@ -11,116 +9,141 @@ function TweetCard({
   likeUnlikeTweetMutation,
   commentMutation,
 }) {
-  const navigate = useNavigate();
-
   const [commentText, setCommentText] = useState("");
+  const [showComments, setShowComments] = useState(false);
 
-  // Delete
-  const handleDeleteTweet = () => {
-    deleteTweetMutation.mutate(tweet._id, {
-      onSuccess: () => {
-        toast.success("Tweet deleted successfully");
-      },
+  const isOwner = user?._id === tweet.user?._id;
+  const isLiked = tweet.likes?.some(
+    (likeUser) => likeUser === user?._id || likeUser?._id === user?._id,
+  );
 
-      onError: (error) => {
-        toast.error(error.response?.data?.message || "Failed to delete tweet");
-      },
-    });
+  const handleLike = () => {
+    if (likeUnlikeTweetMutation.isPending) return;
+    likeUnlikeTweetMutation.mutate(tweet._id);
   };
 
-  // Like / Unlike
-  const handleLikeUnlikeTweet = () => {
-    likeUnlikeTweetMutation.mutate(tweet._id, {
-      onSuccess: (response) => {
-        toast.success(response.message);
-      },
-
-      onError: (error) => {
-        toast.error(error.response?.data?.message || "Failed to like tweet");
-      },
-    });
+  const handleDelete = () => {
+    if (deleteTweetMutation.isPending) return;
+    deleteTweetMutation.mutate(tweet._id);
   };
 
-  // Comment
-  const handleComment = () => {
-    if (!commentText.trim()) {
-      toast.error("Comment cannot be empty");
-      return;
-    }
+  const handleCommentSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
 
     commentMutation.mutate(
-      {
-        tweetId: tweet._id,
-        text: commentText,
-      },
+      { tweetId: tweet._id, text: trimmed },
       {
         onSuccess: () => {
-          toast.success("Comment added successfully");
           setCommentText("");
-        },
-
-        onError: (error) => {
-          toast.error(error.response?.data?.message || "Failed to add comment");
         },
       },
     );
   };
 
   return (
-    <div>
-      <hr />
+    <article className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-black">
+      <div className="flex gap-3">
+        <div className="flex-shrink-0">
+          {tweet.user?.profileImg ? (
+            <img
+              src={tweet.user.profileImg}
+              alt={tweet.user?.fullname || tweet.user?.username}
+              className="w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-slate-800"
+            />
+          ) : (
+            <div className="w-11 h-11 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-sm uppercase">
+              {tweet.user?.username ? tweet.user.username[0] : "U"}
+            </div>
+          )}
+        </div>
 
-      {/* User */}
-      <div onClick={() => navigate(`/profile/${tweet.user?.username}`)}>
-        <h3>{tweet.user?.fullname}</h3>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                {tweet.user?.fullname || tweet.user?.username || "Unknown"}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {tweet.user?.username}
+              </p>
+            </div>
 
-        <p>@{tweet.user?.username}</p>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleteTweetMutation.isPending}
+                className="text-red-500 hover:text-red-600 transition-colors"
+                title="Delete tweet"
+              >
+                <HiOutlineTrash className="text-lg" />
+              </button>
+            )}
+          </div>
+
+          <p className="mt-3 text-sm leading-6 text-slate-900 dark:text-slate-100 whitespace-pre-line">
+            {tweet.text}
+          </p>
+
+          {tweet.img && (
+            <div className="mt-3 overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800">
+              <img
+                src={tweet.img}
+                alt="Tweet"
+                className="w-full h-auto object-cover"
+              />
+            </div>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <button
+              type="button"
+              onClick={handleLike}
+              disabled={likeUnlikeTweetMutation.isPending}
+              className="flex items-center gap-1 hover:text-sky-500 transition-colors"
+            >
+              <HiHeart className={`text-lg ${isLiked ? "text-red-500" : ""}`} />
+              <span>{tweet.likes?.length || 0}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowComments((prev) => !prev)}
+              className="flex items-center gap-1 hover:text-slate-700 dark:hover:text-slate-100 transition-colors"
+            >
+              <HiChatAlt2 className="text-lg" />
+              <span>{tweet.comments?.length || 0}</span>
+            </button>
+          </div>
+
+          {showComments && (
+            <div className="mt-4 space-y-3">
+              {tweet.comments?.map((comment) => (
+                <Comment key={comment._id || comment.text} comment={comment} />
+              ))}
+
+              <form onSubmit={handleCommentSubmit} className="flex gap-2">
+                <input
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder="Write a comment..."
+                  className="flex-1 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/40 px-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <button
+                  type="submit"
+                  disabled={commentMutation.isPending || !commentText.trim()}
+                  className="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  {commentMutation.isPending ? "Posting..." : "Reply"}
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
       </div>
-
-      {/* Tweet */}
-      {tweet.text && <p>{tweet.text}</p>}
-
-      {tweet.img && <img src={tweet.img} alt="Tweet" width="300" />}
-
-      {/* Like */}
-      <p>Likes: {tweet.likes?.length || 0}</p>
-
-      <button
-        onClick={handleLikeUnlikeTweet}
-        disabled={likeUnlikeTweetMutation.isPending}
-      >
-        {tweet.likes?.includes(user?._id) ? "Unlike" : "Like"}
-      </button>
-
-      {/* Comments */}
-      <p>Comments: {tweet.comments?.length || 0}</p>
-
-      <input
-        type="text"
-        placeholder="Write a comment..."
-        value={commentText}
-        onChange={(e) => setCommentText(e.target.value)}
-      />
-
-      <button onClick={handleComment} disabled={commentMutation.isPending}>
-        {commentMutation.isPending ? "Commenting..." : "Comment"}
-      </button>
-
-      {/* Comment List */}
-      {tweet.comments?.map((comment) => (
-        <Comment key={comment._id} comment={comment} />
-      ))}
-
-      {/* Delete */}
-      {tweet.user?._id === user?._id && (
-        <button
-          onClick={handleDeleteTweet}
-          disabled={deleteTweetMutation.isPending}
-        >
-          {deleteTweetMutation.isPending ? "Deleting..." : "Delete"}
-        </button>
-      )}
-    </div>
+    </article>
   );
 }
 

@@ -1,1 +1,41 @@
 @import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+
+/* ── Dim theme (Twitter-style dark blue-gray) ───────────────────────── */
+[data-theme="dim"] {
+  /* Page / sidebar backgrounds */
+  --dim-bg:        #15202b;   /* deep navy  */
+  --dim-surface:   #1e2732;   /* card / panel */
+  --dim-border:    #38444d;   /* borders */
+  --dim-hover:     #1e2d3b;   /* hover state */
+
+  /* Text */
+  --dim-text:      #f7f9f9;
+  --dim-subtext:   #8b98a5;
+}
+
+/* Override Tailwind dark utilities when dim is active */
+[data-theme="dim"] .dark\:bg-black          { background-color: var(--dim-bg) !important; }
+[data-theme="dim"] .dark\:bg-black\/80      { background-color: color-mix(in srgb, var(--dim-bg) 80%, transparent) !important; }
+[data-theme="dim"] .dark\:bg-black\/90      { background-color: color-mix(in srgb, var(--dim-bg) 90%, transparent) !important; }
+[data-theme="dim"] .dark\:bg-slate-900      { background-color: var(--dim-surface) !important; }
+[data-theme="dim"] .dark\:bg-slate-900\/50  { background-color: color-mix(in srgb, var(--dim-surface) 50%, transparent) !important; }
+[data-theme="dim"] .dark\:bg-slate-900\/40  { background-color: color-mix(in srgb, var(--dim-surface) 40%, transparent) !important; }
+[data-theme="dim"] .dark\:bg-slate-800      { background-color: var(--dim-border) !important; }
+[data-theme="dim"] .dark\:bg-slate-800\/60  { background-color: color-mix(in srgb, var(--dim-border) 60%, transparent) !important; }
+
+[data-theme="dim"] .dark\:border-slate-800  { border-color: var(--dim-border) !important; }
+[data-theme="dim"] .dark\:border-slate-700  { border-color: var(--dim-border) !important; }
+
+[data-theme="dim"] .dark\:text-white        { color: var(--dim-text) !important; }
+[data-theme="dim"] .dark\:text-slate-200    { color: var(--dim-text) !important; }
+[data-theme="dim"] .dark\:text-slate-300    { color: var(--dim-subtext) !important; }
+[data-theme="dim"] .dark\:text-slate-400    { color: var(--dim-subtext) !important; }
+[data-theme="dim"] .dark\:text-slate-500    { color: var(--dim-subtext) !important; }
+[data-theme="dim"] .dark\:text-slate-600    { color: var(--dim-border) !important; }
+
+[data-theme="dim"] .dark\:hover\:bg-slate-900:hover   { background-color: var(--dim-surface) !important; }
+[data-theme="dim"] .dark\:hover\:bg-slate-800:hover   { background-color: var(--dim-border) !important; }
+[data-theme="dim"] .dark\:border-black                { border-color: var(--dim-bg) !important; }
+[data-theme="dim"] .dark\:border-slate-900\/40        { border-color: color-mix(in srgb, var(--dim-surface) 40%, transparent) !important; }

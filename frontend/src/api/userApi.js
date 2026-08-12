@@ -19,3 +19,14 @@ export const getSuggestedUsers = async () => {
   const res = await api.get("/user/suggested");
   return res.data;
 };
+
+export const getFollowers = async (username) => {
+  const res = await api.get(`/user/followers/${username}`);
+  return res.data;
+};
+
+export const getFollowings = async (username) => {
+  const res = await api.get(`/user/followings/${username}`);
+  return res.data;
+};
+

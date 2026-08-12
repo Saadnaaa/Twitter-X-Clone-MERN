@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   followUnfollowUser,
+  getFollowers,
+  getFollowings,
   getProfile,
   getSuggestedUsers,
   updateProfile,
@@ -42,17 +44,29 @@ export const useUsers = (username) => {
   // Suggested users
   const suggestedUsersQuery = useQuery({
     queryKey: ["suggestedUsers"],
-
     queryFn: getSuggestedUsers,
+  });
+
+  // Followers list
+  const followersQuery = useQuery({
+    queryKey: ["followers", username],
+    queryFn: () => getFollowers(username),
+    enabled: !!username,
+  });
+
+  // Followings list
+  const followingsQuery = useQuery({
+    queryKey: ["followings", username],
+    queryFn: () => getFollowings(username),
+    enabled: !!username,
   });
 
   return {
     profileQuery,
-
     updateProfileMutation,
-
     followMutation,
-
     suggestedUsersQuery,
+    followersQuery,
+    followingsQuery,
   };
 };

@@ -84,6 +84,17 @@ export const commentOnTweet = async (req, res) => {
     const comment = { user: userId, text };
     tweet.comments.push(comment);
     await tweet.save();
+
+    if (tweet.user && tweet.user.toString() !== userId.toString()) {
+      const notification = new Notification({
+        from: userId,
+        to: tweet.user,
+        type: "reply",
+        message: `${req.user.username} replied to your tweet`,
+      });
+      await notification.save();
+    }
+
     return res.status(200).json(tweet);
   } catch (error) {
     console.log("Error in commentOnTweet controller", error);
@@ -116,13 +127,15 @@ export const likeUnlikeTweet = async (req, res) => {
         { $push: { likedTweets: tweetId } },
       );
 
-      const notification = new Notification({
-        from: userId,
-        to: tweet.userId,
-        type: "like",
-        message: `${req.user.username} liked your tweet`,
-      });
-      await notification.save();
+      if (tweet.user && tweet.user.toString() !== userId.toString()) {
+        const notification = new Notification({
+          from: userId,
+          to: tweet.user,
+          type: "like",
+          message: `${req.user.username} liked your tweet`,
+        });
+        await notification.save();
+      }
 
       return res.status(200).json({ message: "Tweet liked successfully" });
     }
@@ -179,9 +192,7 @@ export const getFollowingTweets = async (req, res) => {
 
     const followings = user.followings;
     if (followings.length === 0)
-      return res
-        .status(400)
-        .json({ message: "Follow people to see their tweets" });
+      return res.status(200).json([]);
     const followingsTweets = await Tweet.find({ user: { $in: followings } })
       .sort({ createdAt: -1 })
       .populate({ path: "user", select: "-password" })

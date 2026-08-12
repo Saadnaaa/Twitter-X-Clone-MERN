@@ -3,6 +3,36 @@ import { User } from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import { v2 as cloudinary } from "cloudinary";
 
+export const getFollowers = async (req, res) => {
+  try {
+    const { username } = req.params;
+    const user = await User.findOne({ username })
+      .select("followers")
+      .populate("followers", "-password");
+    if (!user) return res.status(404).json({ message: "User not found" });
+    return res.status(200).json(user.followers);
+  } catch (error) {
+    console.log("error in getFollowers", error);
+    return res.status(500).json({ message: "internal server error" });
+  }
+};
+
+export const getFollowings = async (req, res) => {
+  try {
+    const { username } = req.params;
+    const user = await User.findOne({ username })
+      .select("followings")
+      .populate("followings", "-password");
+    if (!user) return res.status(404).json({ message: "User not found" });
+    return res.status(200).json(user.followings);
+  } catch (error) {
+    console.log("error in getFollowings", error);
+    return res.status(500).json({ message: "internal server error" });
+  }
+};
+
+
+
 export const getUserProfile = async (req, res) => {
   try {
     const { username } = req.params;
